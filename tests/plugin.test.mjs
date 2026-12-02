@@ -5,7 +5,7 @@ import { parseHTML } from 'linkedom';
 
 const source = readFileSync(new URL('../911bl.main.js', import.meta.url), 'utf8');
 const manifest = JSON.parse(readFileSync(new URL('../911bl.manifest.json', import.meta.url), 'utf8'));
-const SITE = 'https://bet.bdpxnamv.cc';
+const SITE = 'https://bet.ggikcnch.cc';
 
 let routes = new Map();
 let requests = [];
@@ -206,6 +206,7 @@ test('manifest identifies the standalone 911爆料 plugin', () => {
   assert.deepEqual(manifest.capabilities.sort(), ['category', 'detail', 'home', 'play', 'search']);
   assert.ok(manifest.permissions.http.includes('*.bdpxnamv.cc'));
   assert.ok(manifest.permissions.http.includes('*.fvbxhiqw.cc'));
+  assert.ok(manifest.permissions.http.includes('*.ggikcnch.cc'));
 });
 
 test('home reads primary navbar categories and ordered article cards', async () => {
@@ -213,16 +214,37 @@ test('home reads primary navbar categories and ordered article cards', async () 
   const result = await api.home();
 
   assert.deepEqual(result.categories, [
-    { id: 'home', name: '首页', group: '首页', isHome: true },
-    { id: 'jrgb', name: '今日大瓜', group: '今日大瓜' },
-    { id: 'aidj', name: 'AI短剧', group: 'AI短剧' },
+    { id: 'home', name: '首页', isHome: true },
+    { id: 'jrgb', name: '今日大瓜' },
+    { id: 'aidj', name: 'AI短剧' },
   ]);
+  assert.ok(result.categories.every((category) => !category.group));
   assert.equal(result.items.length, 2);
   assert.equal(result.items[0].title, '测试标题');
   assert.equal(result.items[0].id, `${SITE}/archives/100/`);
   assert.equal(result.items[0].cover, 'https://pic.vojggi.cn/upload_01/xiao/100.jpeg');
   assert.equal(result.items[0].coverTransform.type, 'aes');
   assert.deepEqual(requests, [`${SITE}/`]);
+});
+
+test('home collapses same-day cards for the same event while keeping later updates', async () => {
+  const article = (id, title, date) => `<article itemscope itemtype="http://schema.org/BlogPosting">
+    <a href="/archives/${id}/"><h2 class="post-card-title">${title}</h2></a>
+    <div class="post-card-info"><span itemprop="datePublished" content="${date}">${date}</span></div>
+  </article>`;
+  routes.set(`${SITE}/`, {
+    body: `<html><body>
+      ${article(401, '杭州双子星豆包DJ姐妹 台上热舞完整版', '2026-12-02')}
+      ${article(402, '杭州双子星豆包DJ姐妹 后续 台下花絮完整版', '2026-12-02')}
+      ${article(403, '杭州双子星豆包DJ姐妹 次日更新完整版', '2026-12-01')}
+    </body></html>`,
+  });
+
+  const result = await api.home();
+  assert.deepEqual(result.items.map((item) => item.id), [
+    `${SITE}/archives/401/`,
+    `${SITE}/archives/403/`,
+  ]);
 });
 
 test('home, category and search use the site page-number URL format', async () => {
@@ -318,11 +340,11 @@ test('curated archive pages open as a nested list instead of a normal detail', a
   assert.deepEqual(page.items.map((item) => item.id), [
     `${SITE}/archives/302/`,
     `${SITE}/archives/301/`,
-    `${SITE}/archives/999/`,
   ]);
-  assert.deepEqual(page.items.map((item) => item.title), ['第二篇投稿', '第一篇投稿', '第三篇推荐']);
+  assert.deepEqual(page.items.map((item) => item.title), ['第二篇投稿', '第一篇投稿']);
   assert.equal(page.items[0].cover, 'https://pic.vojggi.cn/upload_01/xiao/two.jpg');
   assert.equal(page.items[0].coverTransform.type, 'aes');
+  assert.equal(page.items.every((item) => !!item.cover), true);
   assert.equal(page.items.some((item) => item.id.endsWith('/998/')), false);
 });
 
