@@ -207,6 +207,35 @@ test('manifest identifies the standalone 911爆料 plugin', () => {
   assert.ok(manifest.permissions.http.includes('*.bdpxnamv.cc'));
   assert.ok(manifest.permissions.http.includes('*.fvbxhiqw.cc'));
   assert.ok(manifest.permissions.http.includes('*.ggikcnch.cc'));
+  for (const domain of [
+    '911bla.com',
+    '*.911bb9.com',
+    '*.blw66.com',
+    '*.911bl.com',
+    '*.911blw.com',
+    '*.911blapp.com',
+    '*.hlj.fun',
+    '*.hlj01.net',
+    '*.ocdjlxow.cc',
+    'd9altmxkp5q0i.cloudfront.net',
+  ]) {
+    assert.ok(manifest.permissions.http.includes(domain), `missing http domain ${domain}`);
+  }
+  for (const domain of [
+    '*.biacea.cn',
+    '*.fbnuav.cn',
+    '*.fscxom.cn',
+    '*.hdhwqx.cn',
+    '*.nsxxlj.cn',
+    '*.qbpfpu.cn',
+    '*.uforxk.cn',
+    '*.uoupfrl.cn',
+    '*.xqysih.cn',
+    '*.mkimfs.cn',
+    '*.rlkrkm.cn',
+  ]) {
+    assert.ok(manifest.permissions.media.includes(domain), `missing media domain ${domain}`);
+  }
 });
 
 test('home reads primary navbar categories and ordered article cards', async () => {
