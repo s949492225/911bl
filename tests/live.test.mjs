@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import { parseHTML } from 'linkedom';
 
 const source = readFileSync(new URL('../911bl.main.js', import.meta.url), 'utf8');
+const SITE = 'https://bet.bdpxnamv.cc';
 
 function wrapElement(element) {
   return {
@@ -133,7 +134,7 @@ test('live site smoke: tabs, search, rich article and HLS manifest', {
   let detail;
   let articleId;
   const multiVideoProbe = [
-    { id: 'https://bet.fvbxhiqw.cc/archives/201804/' },
+    { id: `${SITE}/archives/201804/` },
     ...category.items.slice(0, 12),
   ];
   for (const item of multiVideoProbe) {
@@ -149,10 +150,10 @@ test('live site smoke: tabs, search, rich article and HLS manifest', {
   assert.ok(detail.blocks.some((block) => block.type === 'text'));
   assert.ok(detail.blocks.some((block) => block.type === 'image' && block.transform?.type === 'aes'));
 
-  const curated = await api.detail({ id: 'https://bet.fvbxhiqw.cc/archives/201650/' });
+  const curated = await api.detail({ id: `${SITE}/archives/201650/` });
   assert.equal(curated.mode, 'list');
   assert.ok(curated.items.length >= 10);
-  assert.ok(curated.items.every((item) => /^https:\/\/bet\.fvbxhiqw\.cc\/archives\/\d+\/$/.test(item.id)));
+  assert.ok(curated.items.every((item) => /^https:\/\/[^/]+\.bdpxnamv\.cc\/archives\/\d+\/$/.test(item.id)));
 
   const play = await api.play({ id: articleId, episodeId: detail.episodes[0].id });
   assert.ok(play.streams.length > 0);
@@ -179,7 +180,7 @@ test('live pagination: every primary category changes content between pages 1 an
     const page1 = await api.category({ id: category.id, page: 1 });
     assert.ok(page1.items.length > 0, `${category.name} page 1 should not be empty`);
     assert.ok(
-      page1.items.every((item) => /^https:\/\/bet\.fvbxhiqw\.cc\/archives\/\d+\/$/.test(item.id)),
+      page1.items.every((item) => /^https:\/\/[^/]+\.bdpxnamv\.cc\/archives\/\d+\/$/.test(item.id)),
       `${category.name} page 1 must contain archive cards only`,
     );
     assert.ok(

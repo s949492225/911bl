@@ -5,6 +5,7 @@ import { parseHTML } from 'linkedom';
 
 const source = readFileSync(new URL('../911bl.main.js', import.meta.url), 'utf8');
 const manifest = JSON.parse(readFileSync(new URL('../911bl.manifest.json', import.meta.url), 'utf8'));
+const SITE = 'https://bet.bdpxnamv.cc';
 
 let routes = new Map();
 let requests = [];
@@ -203,10 +204,12 @@ test('manifest identifies the standalone 911爆料 plugin', () => {
   assert.equal(manifest.adult, true);
   assert.equal(manifest.author.contact, 'https://github.com/s949492225/911bl');
   assert.deepEqual(manifest.capabilities.sort(), ['category', 'detail', 'home', 'play', 'search']);
+  assert.ok(manifest.permissions.http.includes('*.bdpxnamv.cc'));
+  assert.ok(manifest.permissions.http.includes('*.fvbxhiqw.cc'));
 });
 
 test('home reads primary navbar categories and ordered article cards', async () => {
-  routes.set('https://bet.fvbxhiqw.cc/', { body: listHTML });
+  routes.set(`${SITE}/`, { body: listHTML });
   const result = await api.home();
 
   assert.deepEqual(result.categories, [
@@ -216,10 +219,10 @@ test('home reads primary navbar categories and ordered article cards', async () 
   ]);
   assert.equal(result.items.length, 2);
   assert.equal(result.items[0].title, '测试标题');
-  assert.equal(result.items[0].id, 'https://bet.fvbxhiqw.cc/archives/100/');
+  assert.equal(result.items[0].id, `${SITE}/archives/100/`);
   assert.equal(result.items[0].cover, 'https://pic.vojggi.cn/upload_01/xiao/100.jpeg');
   assert.equal(result.items[0].coverTransform.type, 'aes');
-  assert.deepEqual(requests, ['https://bet.fvbxhiqw.cc/']);
+  assert.deepEqual(requests, [`${SITE}/`]);
 });
 
 test('home, category and search use the site page-number URL format', async () => {
@@ -228,13 +231,13 @@ test('home, category and search use the site page-number URL format', async () =
     <div class="post-card-info"><span itemprop="datePublished" content="2026-12-02">2026-12-02</span></div>
   </article>`;
 
-  routes.set('https://bet.fvbxhiqw.cc/page/2/', {
+  routes.set(`${SITE}/page/2/`, {
     body: `<html><body><nav id="navbar"><ul class="navbar-nav mr-auto"><li class="nav-item"><a class="nav-link" href="/">首页</a></li></ul></nav>${article(201)}</body></html>`,
   });
-  routes.set('https://bet.fvbxhiqw.cc/category/aidj/2/', {
+  routes.set(`${SITE}/category/aidj/2/`, {
     body: `<html><body>${article(202)}</body></html>`,
   });
-  routes.set('https://bet.fvbxhiqw.cc/search/AI%E7%9F%AD%E5%89%A7/2/', {
+  routes.set(`${SITE}/search/AI%E7%9F%AD%E5%89%A7/2/`, {
     body: `<html><body>${article(203)}</body></html>`,
   });
 
@@ -243,27 +246,27 @@ test('home, category and search use the site page-number URL format', async () =
   const search = await api.search({ keyword: 'AI短剧', page: 2 });
 
   assert.deepEqual(home.items.map((item) => item.id), [
-    'https://bet.fvbxhiqw.cc/archives/201/',
+    `${SITE}/archives/201/`,
   ]);
   assert.deepEqual(category.items.map((item) => item.id), [
-    'https://bet.fvbxhiqw.cc/archives/202/',
+    `${SITE}/archives/202/`,
   ]);
   assert.deepEqual(search.items.map((item) => item.id), [
-    'https://bet.fvbxhiqw.cc/archives/203/',
+    `${SITE}/archives/203/`,
   ]);
   assert.equal(home.hasMore, false);
   assert.equal(category.hasMore, false);
   assert.equal(search.hasMore, false);
   assert.deepEqual(requests, [
-    'https://bet.fvbxhiqw.cc/page/2/',
-    'https://bet.fvbxhiqw.cc/category/aidj/2/',
-    'https://bet.fvbxhiqw.cc/search/AI%E7%9F%AD%E5%89%A7/2/',
+    `${SITE}/page/2/`,
+    `${SITE}/category/aidj/2/`,
+    `${SITE}/search/AI%E7%9F%AD%E5%89%A7/2/`,
   ]);
 });
 
 test('category and search preserve site paths and paging', async () => {
-  routes.set('https://bet.fvbxhiqw.cc/category/jrgb/', { body: listHTML });
-  routes.set('https://bet.fvbxhiqw.cc/search/AI%E7%9F%AD%E5%89%A7/', { body: listHTML });
+  routes.set(`${SITE}/category/jrgb/`, { body: listHTML });
+  routes.set(`${SITE}/search/AI%E7%9F%AD%E5%89%A7/`, { body: listHTML });
 
   const category = await api.category({ id: 'jrgb', page: 1 });
   const search = await api.search({ keyword: 'AI短剧', page: 1 });
@@ -273,13 +276,13 @@ test('category and search preserve site paths and paging', async () => {
   assert.equal(search.items.length, 2);
   assert.equal(search.hasMore, true);
   assert.deepEqual(requests, [
-    'https://bet.fvbxhiqw.cc/category/jrgb/',
-    'https://bet.fvbxhiqw.cc/search/AI%E7%9F%AD%E5%89%A7/',
+    `${SITE}/category/jrgb/`,
+    `${SITE}/search/AI%E7%9F%AD%E5%89%A7/`,
   ]);
 });
 
 test('detail preserves ordered text, encrypted image and multiple video blocks', async () => {
-  const id = 'https://bet.fvbxhiqw.cc/archives/100/';
+  const id = `${SITE}/archives/100/`;
   routes.set(id, { body: detailHTML });
 
   const detail = await api.detail({ id });
@@ -306,16 +309,16 @@ test('detail preserves ordered text, encrypted image and multiple video blocks',
 });
 
 test('curated archive pages open as a nested list instead of a normal detail', async () => {
-  const id = 'https://bet.fvbxhiqw.cc/archives/300/';
+  const id = `${SITE}/archives/300/`;
   routes.set(id, { body: nestedListHTML });
 
   const page = await api.detail({ id });
   assert.equal(page.mode, 'list');
   assert.equal(page.hasMore, false);
   assert.deepEqual(page.items.map((item) => item.id), [
-    'https://bet.fvbxhiqw.cc/archives/302/',
-    'https://bet.fvbxhiqw.cc/archives/301/',
-    'https://bet.fvbxhiqw.cc/archives/999/',
+    `${SITE}/archives/302/`,
+    `${SITE}/archives/301/`,
+    `${SITE}/archives/999/`,
   ]);
   assert.deepEqual(page.items.map((item) => item.title), ['第二篇投稿', '第一篇投稿', '第三篇推荐']);
   assert.equal(page.items[0].cover, 'https://pic.vojggi.cn/upload_01/xiao/two.jpg');
@@ -324,7 +327,7 @@ test('curated archive pages open as a nested list instead of a normal detail', a
 });
 
 test('play resolves the selected video and exposes fallback lines', async () => {
-  const id = 'https://bet.fvbxhiqw.cc/archives/100/';
+  const id = `${SITE}/archives/100/`;
   routes.set(id, { body: detailHTML });
 
   const first = await api.play({ id, episodeId: 'video:0' });

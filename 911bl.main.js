@@ -18,7 +18,8 @@
  * - IMAGE_TRANSFORM: AES-128-CBC parameters used by the site's image loader
  */
 
-const SITE = 'https://bet.fvbxhiqw.cc';
+const SITE = 'https://bet.bdpxnamv.cc';
+const SITE_DOMAIN = /(^|\.)(?:bdpxnamv\.cc|fvbxhiqw\.cc)$/i;
 const USER_AGENT =
   'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) ' +
   'AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1';
@@ -217,11 +218,10 @@ function archiveUrl(value, base) {
   const m = String(url).match(/^https:\/\/([^/]+)\/archives\/([^/?#]+)\/?/i);
   if (!m) return '';
   const host = m[1].toLowerCase();
-  // Search responses currently point at the read-only advise subdomain. Canonicalise every
-  // archive to the main site so detail()/play() stay within the declared permission host.
-  return host === 'bet.fvbxhiqw.cc' || host === 'advise.fvbxhiqw.cc'
-    ? SITE + '/archives/' + m[2] + '/'
-    : '';
+  // The site rotates between mirrors and may redirect a request before returning HTML. Keep the
+  // final page's declared mirror in archive IDs instead of forcing a second redirect, while still
+  // accepting old cached IDs from the former domain.
+  return SITE_DOMAIN.test(host) ? 'https://' + host + '/archives/' + m[2] + '/' : '';
 }
 
 function isAdTitle(value) {
