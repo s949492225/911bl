@@ -1,0 +1,14 @@
+{
+  "name": "911爆料独立订阅",
+  "plugins": [
+    {
+      "id": "com.idj.911bl",
+      "name": "911爆料",
+      "version": "1.0.9",
+      "type": "video",
+      "adult": true,
+      "description": "911爆料：首页、今日大瓜、正文图文与多视频卡片、搜索和 HLS 播放。",
+      "manifest": "packages/911bl.idjplugin"
+    }
+  ]
+}

@@ -3,7 +3,7 @@
     "schema": 1,
     "id": "com.idj.911bl",
     "name": "911爆料",
-    "version": "1.0.8",
+    "version": "1.0.9",
     "author": {
       "name": "s949492225",
       "contact": "https://github.com/s949492225/911bl"
@@ -119,7 +119,7 @@
       "play"
     ],
     "update": {
-      "url": "https://my-name-is-alan.github.io/idj-plugins/packages/911bl.idjplugin"
+      "url": "https://s949492225.github.io/911bl/packages/911bl.idjplugin"
     },
     "description": "911爆料：首页、今日大瓜、正文图文与多视频卡片、搜索和 HLS 播放。",
     "integrity": {

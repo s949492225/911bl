@@ -5,6 +5,7 @@ import { parseHTML } from 'linkedom';
 
 const source = readFileSync(new URL('../911bl.main.js', import.meta.url), 'utf8');
 const manifest = JSON.parse(readFileSync(new URL('../911bl.manifest.json', import.meta.url), 'utf8'));
+const subscription = JSON.parse(readFileSync(new URL('../subscription.json', import.meta.url), 'utf8'));
 const SITE = 'https://bet.lhgyonrx.cc';
 
 let routes = new Map();
@@ -238,6 +239,14 @@ test('manifest identifies the standalone 911爆料 plugin', () => {
   ]) {
     assert.ok(manifest.permissions.media.includes(domain), `missing media domain ${domain}`);
   }
+
+  assert.equal(subscription.plugins.length, 1);
+  const listed = subscription.plugins[0];
+  assert.equal(listed.id, manifest.id);
+  assert.equal(listed.version, manifest.version);
+  assert.equal(listed.type, manifest.type);
+  assert.equal(listed.adult, manifest.adult);
+  assert.equal(listed.manifest, 'packages/911bl.idjplugin');
 });
 
 test('home reads primary navbar categories and ordered article cards', async () => {

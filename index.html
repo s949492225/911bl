@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="911爆料 iDuanJu 独立插件订阅">
+  <title>911爆料独立订阅</title>
+  <style>
+    :root {
+      --bg: #08090c;
+      --panel: #14161c;
+      --text: #f7f7f5;
+      --muted: #a4a6ad;
+      --line: #2a2d36;
+      --accent: #c8f542;
+      --accent-2: #ff7557;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 28px;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 15% 10%, rgba(200,245,66,.13), transparent 32%),
+        radial-gradient(circle at 85% 90%, rgba(255,117,87,.12), transparent 35%),
+        var(--bg);
+      font: 15px/1.65 -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    main {
+      width: min(720px, 100%);
+      padding: clamp(24px, 6vw, 52px);
+      border: 1px solid var(--line);
+      border-radius: 28px;
+      background: rgba(20,22,28,.86);
+      box-shadow: 0 30px 90px rgba(0,0,0,.45);
+      backdrop-filter: blur(24px);
+    }
+    .eyebrow { color: var(--accent); font-weight: 750; letter-spacing: .08em; }
+    h1 { margin: 10px 0 12px; font-size: clamp(34px, 8vw, 58px); line-height: 1.05; letter-spacing: -.04em; }
+    .lead { margin: 0 0 28px; color: var(--muted); font-size: 16px; }
+    .badge { display: inline-flex; margin-right: 6px; padding: 2px 9px; border-radius: 999px; color: #1b1c1f; background: var(--accent); font-size: 12px; font-weight: 800; }
+    .badge.adult { color: #fff; background: var(--accent-2); }
+    .label { margin: 22px 0 8px; color: var(--muted); font-size: 12px; font-weight: 700; }
+    .copy-row { display: flex; gap: 10px; }
+    code { flex: 1; min-width: 0; overflow: auto; padding: 14px 16px; border: 1px solid var(--line); border-radius: 14px; color: var(--text); background: #0b0c10; white-space: nowrap; }
+    button, .download { border: 0; border-radius: 14px; padding: 14px 18px; font: inherit; font-weight: 750; cursor: pointer; }
+    button { color: #111; background: var(--accent); }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+    .download { color: var(--text); text-decoration: none; border: 1px solid var(--line); background: #1b1e25; }
+    .meta { margin-top: 26px; padding-top: 18px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+    a { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="eyebrow">IDUANJU · INDEPENDENT SOURCE</div>
+    <h1>911爆料</h1>
+    <p class="lead">独立的 iDuanJu 插件订阅，只包含 <strong>com.idj.911bl</strong>。不混入其他片源。</p>
+    <span class="badge" id="version">v1.0.9</span>
+    <span class="badge adult">18+</span>
+
+    <div class="label">订阅地址</div>
+    <div class="copy-row">
+      <code id="subscription">https://s949492225.github.io/911bl/subscription.json</code>
+      <button id="copy" type="button">复制</button>
+    </div>
+
+    <div class="actions">
+      <a class="download" href="packages/911bl.idjplugin" download="911bl.idjplugin">下载插件包</a>
+      <a class="download" href="subscription.json" target="_blank">查看订阅 JSON</a>
+      <a class="download" href="https://github.com/s949492225/911bl">源码仓库</a>
+    </div>
+
+    <div class="meta">
+      App 最低推荐版本：iDuanJu 1.0.9+。启用成人片源后可在「我的 → 插件管理」添加订阅。
+    </div>
+  </main>
+  <script>
+    const subscriptionUrl = document.querySelector('#subscription').textContent.trim();
+    document.querySelector('#copy').addEventListener('click', async (event) => {
+      await navigator.clipboard.writeText(subscriptionUrl);
+      event.currentTarget.textContent = '已复制';
+      setTimeout(() => { event.currentTarget.textContent = '复制'; }, 1200);
+    });
+    fetch('subscription.json').then((r) => r.json()).then((data) => {
+      const plugin = data.plugins && data.plugins[0];
+      if (plugin && plugin.version) document.querySelector('#version').textContent = 'v' + plugin.version;
+    }).catch(() => {});
+  </script>
+</body>
+</html>

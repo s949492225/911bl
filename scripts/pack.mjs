@@ -14,7 +14,7 @@ const hash = 'sha256-' + createHash('sha256').update(source, 'utf8').digest('bas
 
 manifest.update = {
   ...(manifest.update ?? {}),
-  url: 'https://my-name-is-alan.github.io/idj-plugins/packages/911bl.idjplugin',
+  url: 'https://s949492225.github.io/911bl/packages/911bl.idjplugin',
 };
 manifest.integrity = {
   ...(manifest.integrity ?? {}),

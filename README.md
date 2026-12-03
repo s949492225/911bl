@@ -9,10 +9,10 @@
 |---|---|
 | 插件名称 | 911爆料 |
 | 插件 ID | `com.idj.911bl` |
-| 当前版本 | `1.0.8` |
+| 当前版本 | `1.0.9` |
 | 插件类型 | `video` |
 | 源码仓库 | https://github.com/s949492225/911bl |
-| 发布仓库 | https://github.com/my-name-is-alan/idj-plugins |
+| 发布仓库 | https://github.com/s949492225/911bl |
 | 最低 App 版本 | `1.6.50` |
 
 > 本插件使用新的独立 ID `com.idj.911bl`。原来的
@@ -50,13 +50,13 @@
 将以下地址添加到 iDuanJu 插件订阅：
 
 ```text
-https://my-name-is-alan.github.io/idj-plugins/subscription.json
+https://s949492225.github.io/911bl/subscription.json
 ```
 
 发布包地址：
 
 ```text
-https://my-name-is-alan.github.io/idj-plugins/packages/911bl.idjplugin
+https://s949492225.github.io/911bl/packages/911bl.idjplugin
 ```
 
 插件包是未压缩的 JSON：
@@ -115,6 +115,5 @@ git diff --exit-code
 npm run pack
 ```
 
-然后将 `911bl.idjplugin` 提交到
-[my-name-is-alan/idj-plugins](https://github.com/my-name-is-alan/idj-plugins)
-的 `packages/` 目录，并重新生成 `subscription.json` 与插件展示页。
+随后将源码、清单和 `911bl.idjplugin` 提交到本仓库 `main`。GitHub Actions
+会生成只包含 911 爆料的订阅清单和独立静态页，并发布到 GitHub Pages。
