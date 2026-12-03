@@ -5,7 +5,7 @@ import { parseHTML } from 'linkedom';
 
 const source = readFileSync(new URL('../911bl.main.js', import.meta.url), 'utf8');
 const manifest = JSON.parse(readFileSync(new URL('../911bl.manifest.json', import.meta.url), 'utf8'));
-const SITE = 'https://bet.ggikcnch.cc';
+const SITE = 'https://bet.lhgyonrx.cc';
 
 let routes = new Map();
 let requests = [];
@@ -207,6 +207,8 @@ test('manifest identifies the standalone 911爆料 plugin', () => {
   assert.ok(manifest.permissions.http.includes('*.bdpxnamv.cc'));
   assert.ok(manifest.permissions.http.includes('*.fvbxhiqw.cc'));
   assert.ok(manifest.permissions.http.includes('*.ggikcnch.cc'));
+  assert.ok(manifest.permissions.http.includes('*.lhgyonrx.cc'));
+  assert.ok(manifest.permissions.http.includes('*.nietkirs.cc'));
   for (const domain of [
     '911bla.com',
     '*.911bb9.com',
