@@ -4,7 +4,18 @@ import { test } from 'node:test';
 import { parseHTML } from 'linkedom';
 
 const source = readFileSync(new URL('../911bl.main.js', import.meta.url), 'utf8');
-const SITE = 'https://bet.lhgyonrx.cc';
+const manifest = JSON.parse(readFileSync(new URL('../911bl.manifest.json', import.meta.url), 'utf8'));
+const SITE = 'https://blw66.com';
+const logs = [];
+
+function domainAllowed(value) {
+  const host = new URL(value).hostname.toLowerCase();
+  return manifest.permissions.http.some((rule) => {
+    const wildcard = rule.startsWith('*.');
+    const suffix = (wildcard ? rule.slice(2) : rule).toLowerCase();
+    return host === suffix || (wildcard && host.endsWith('.' + suffix));
+  });
+}
 
 function wrapElement(element) {
   return {
@@ -40,9 +51,16 @@ function wrapDocument(document) {
 }
 
 globalThis.host = Object.freeze({
-  log() {},
+  log(message) {
+    logs.push(String(message));
+  },
   error(code, message) {
     return Object.assign(new Error(message), { code });
+  },
+  codec: {
+    base64Decode(value) {
+      return Buffer.from(String(value), 'base64').toString('utf8');
+    },
   },
   url: {
     resolve(base, relative) {
@@ -55,7 +73,15 @@ globalThis.host = Object.freeze({
     },
   },
   http: {
+    allowed(url) {
+      return domainAllowed(url);
+    },
     async request(request) {
+      if (!domainAllowed(request.url)) {
+        throw Object.assign(new Error(`E_PERMISSION: 域名未授权：${new URL(request.url).hostname}`), {
+          code: 'E_PERMISSION',
+        });
+      }
       const response = await fetchWithRetry(request.url, {
         headers: request.headers,
         redirect: 'follow',
@@ -123,6 +149,7 @@ test('live site smoke: tabs, search, rich article and HLS manifest', {
   const home = await api.home();
   assert.deepEqual(home.categories.map((category) => category.name), expectedCategories.map((category) => category.name));
   assert.ok(home.items.length > 0);
+  assert.ok(logs.some((line) => line.startsWith('[911bl] 使用站点入口 https://')));
 
   const category = await api.category({ id: 'jrgb', page: 1 });
   assert.ok(category.items.length > 0);
@@ -154,7 +181,7 @@ test('live site smoke: tabs, search, rich article and HLS manifest', {
   assert.equal(curated.mode, 'list');
   assert.ok(curated.items.length >= 1);
   assert.ok(curated.items.every((item) => !!item.cover));
-  assert.ok(curated.items.every((item) => /^https:\/\/[^/]+\.(?:lhgyonrx|nietkirs|ggikcnch|bdpxnamv|fvbxhiqw)\.cc\/archives\/\d+\/$/.test(item.id)));
+  assert.ok(curated.items.every((item) => /^https:\/\/[^/]+\/archives\/\d+\/$/.test(item.id)));
 
   const play = await api.play({ id: articleId, episodeId: detail.episodes[0].id });
   assert.ok(play.streams.length > 0);
@@ -181,7 +208,7 @@ test('live pagination: every primary category changes content between pages 1 an
     const page1 = await api.category({ id: category.id, page: 1 });
     assert.ok(page1.items.length > 0, `${category.name} page 1 should not be empty`);
     assert.ok(
-      page1.items.every((item) => /^https:\/\/[^/]+\.(?:lhgyonrx|nietkirs|ggikcnch|bdpxnamv|fvbxhiqw)\.cc\/archives\/\d+\/$/.test(item.id)),
+      page1.items.every((item) => /^https:\/\/[^/]+\/archives\/\d+\/$/.test(item.id)),
       `${category.name} page 1 must contain archive cards only`,
     );
     assert.ok(
