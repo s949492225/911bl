@@ -223,6 +223,8 @@ test('manifest identifies the standalone 911爆料 plugin', () => {
     'd9altmxkp5q0i.cloudfront.net',
     '*.pvopgbrm.cc',
     '*.wbntinmk.cc',
+    '*.exfnpdyv.cc',
+    '*.alwrwmoz.cc',
   ]) {
     assert.ok(manifest.permissions.http.includes(domain), `missing http domain ${domain}`);
   }
