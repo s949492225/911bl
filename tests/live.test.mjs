@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createDecipheriv } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { parseHTML } from 'linkedom';
@@ -150,6 +151,28 @@ test('live site smoke: tabs, search, rich article and HLS manifest', {
   assert.deepEqual(home.categories.map((category) => category.name), expectedCategories.map((category) => category.name));
   assert.ok(home.items.length > 0);
   assert.ok(logs.some((line) => line.startsWith('[911bl] 使用站点入口 https://')));
+  for (const item of home.items) {
+    if (/^https:\/\/pic\.biacea\.cn\/.+/.test(item.cover || '')) {
+      assert.equal(item.coverTransform?.type, 'aes', `missing AES transform for ${item.cover}`);
+    }
+  }
+  const encryptedCover = home.items.find((item) => item.coverTransform?.type === 'aes');
+  assert.ok(encryptedCover, 'expected at least one encrypted list cover');
+  const coverResponse = await fetchWithRetry(encryptedCover.cover, {
+    headers: encryptedCover.coverHeaders,
+    signal: AbortSignal.timeout(20000),
+  });
+  assert.equal(coverResponse.status, 200);
+  const encrypted = Buffer.from(await coverResponse.arrayBuffer());
+  const decipher = createDecipheriv(
+    'aes-128-cbc',
+    Buffer.from(encryptedCover.coverTransform.key, 'utf8'),
+    Buffer.from(encryptedCover.coverTransform.iv, 'utf8'),
+  );
+  const decrypted = Buffer.concat([decipher.update(encrypted), decipher.final()]);
+  assert.ok(decrypted.length > 1000);
+  assert.equal(decrypted[0], 0xff);
+  assert.equal(decrypted[1], 0xd8);
 
   const category = await api.category({ id: 'jrgb', page: 1 });
   assert.ok(category.items.length > 0);

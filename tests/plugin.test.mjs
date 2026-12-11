@@ -271,6 +271,21 @@ test('home reads primary navbar categories and ordered article cards', async () 
   assert.deepEqual(requests, [`${SITE}/`]);
 });
 
+test('home applies native AES decoding to migrated biaceae cover images', async () => {
+  routes.set(`${SITE}/`, {
+    body: listHTML.replace(
+      'https://pic.vojggi.cn/upload_01/xiao/100.jpeg',
+      'https://pic.biacea.cn/upload_01/xiao/20261211/cover.jpeg',
+    ),
+  });
+
+  const result = await api.home();
+  assert.equal(result.items[0].cover, 'https://pic.biacea.cn/upload_01/xiao/20261211/cover.jpeg');
+  assert.equal(result.items[0].coverTransform.type, 'aes');
+  assert.equal(result.items[0].coverTransform.key, 'f5d965df75336270');
+  assert.equal(result.items[0].coverTransform.iv, '97b60394abc2fbe1');
+});
+
 test('home collapses same-day cards for the same event while keeping later updates', async () => {
   const article = (id, title, date) => `<article itemscope itemtype="http://schema.org/BlogPosting">
     <a href="/archives/${id}/"><h2 class="post-card-title">${title}</h2></a>
